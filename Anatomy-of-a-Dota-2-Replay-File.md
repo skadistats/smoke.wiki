@@ -6,18 +6,18 @@ If you're here, you already know that a `.dem` file is a Dota 2 game replay. You
 
 **Windows**: in a similar directory structure in `C:\Program Files (x86)\Steam`. 
 
-**Linux**: well, you have the `find` command, don't you?
+**Linux**: Usually can be found in `~/.local/share/Steam/steamapps/common/dota\ 2\ beta/game/dota`.
 
 In any case, when you download a replay in-game, this is where they end up. You will see these files referred to interchangeably as "demo" and "replay."
 
 
 ## Google Protocol Buffers (aka "protobuf")
 
-[Google Protocol Buffers](http://code.google.com/p/protobuf/) are a lightweight system for defining communications across a network. Protobuf messages definitions are written in a special mini-language. To get code for handling these messages, they must be "compiled" targeting a specific programming language, like Python or Java.
+[Google Protocol Buffers](http://code.google.com/p/protobuf/) is a lightweight system for defining communications across a network. Protobuf messages definitions are written in a special mini-language. To get code for handling these messages, they must be "compiled" targeting a specific programming language, like Python or Java.
 
-The good news is: all of this is done for you in smoke. You can see the protobuf definitions in `demo2.proto`, and the compiled code in `dota2_palm.py`. When new versions of the Dota 2 client come out, if they break smoke, the protobufs might just need updating. If you notice this, open an issue!
+The good news is: all of this is done for you in `smoke`. You can see the protobuf definitions in `demo2.proto`, and the compiled code in `dota2_palm.py`. When new versions of the Dota 2 client come out, if they break `smoke`, the protobufs might just need updating. If you notice this, open an issue!
 
-[SteamRE](https://github.com/SteamRE) is an excellent reverse engineering project which maintains up-to-date Dota 2 protobufs. This project uses their files.
+[SteamRE](https://github.com/SteamRE) is an excellent reverse engineering project which maintains up-to-date Dota 2 protobufs. This project uses its files.
 
 
 ## Replays are simple...
@@ -41,7 +41,7 @@ The remainder of the file are entries of the following pattern (smoke refers to 
 
 `message` is protobuf-encoded binary data of length `size`. If `kind` has a certain bit set, `message` must be decompressed with Google's [snappy](http://code.google.com/p/snappy/) library before deserializing it with protobuf.
 
-`tick` is mostly irrelevant, but for completeness it's the time elapsed in _replay_ time. It's analagous to the position of the progress bar watching a replay. No relation to game time.
+`tick` is mostly irrelevant, but for completeness it's the time elapsed in _replay_ time. It's analogous to the position of the progress bar watching a replay. No relation to game time.
 
 Other than that, the code generated from dota2.proto handles deserialization of `message` data. And once you have a protobuf object, it's simple property access.
 
@@ -73,7 +73,7 @@ Of course, it's not that simple. All the messages at the top level of replay fil
 ✝✝✝ no one really knows wtf this is yet, but it's related to "replay takeover" and probably has the entire world state embedded in it
 
 
-`DEM_SignonPacket` and `DEM_Packet` are both _parsed_ as `DEM_Packet`, but the "signon" variety have vital pre-game information used to set up state required for processing.
+`DEM_SignonPacket` and `DEM_Packet` are both _parsed_ as `DEM_Packet`, but the "signon" variety has vital pre-game information used to set up state required for processing.
 
 Within some of these DEM protobuf messages (marked above) there is yet another, **embedded** stream of two entirely different classes of messages. These classes are "svc" and "net", and they share a numeric namespace:
 
